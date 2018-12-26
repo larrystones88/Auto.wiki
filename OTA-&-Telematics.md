@@ -1,2 +1,0 @@
-# FOTA
-# Telematics
