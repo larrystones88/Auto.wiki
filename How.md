@@ -1,1 +1,0 @@
-![](D:\PROJ\DRT\android.jpg)
