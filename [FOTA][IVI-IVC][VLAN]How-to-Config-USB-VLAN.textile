@@ -1,0 +1,54 @@
+# 1.Check whether target is enabled with cdc-eem and VLAN is configured for cdc-eem:
+## a.Boot-up the target and login.
+## b.Check list of interfaces available using “ifconfig –a” command. 
+## c.If VLAN is configured then, we need to see following interface “cdceem0.2”, “cdceem0.3” and “cdceem0.4” with IP configured
+## d.Check dmesg logs on the target using the command “dmesg | grep eem” on the terminal. You should be able to see logs related to cdceem.
+## e.If you find all VLAN Tag ID’s interfaces and proper logs in dmesg, as show in snapshot, target has cdceem enabled and VLAN is configured as per spec.
+# 2.Things to check on Ubuntu PC (USB host) side :
+## a.Connect USB cable to Ubuntu PC. If you are using VMWare for Ubuntu, you can connect as shown in figure.
+## b.Once it is connected, check “dmesg” logs on the terminal using the command “dmesg | grep cdc_eem”. Logs should display proper cdc-eem host driver registration as shown in below snapshot.
+## c.Check list of interface available at host side using “ifconfig -a” command. New interface for USB will be available. In my case, it is “ens37u1i5”
+## d.If you observe new interface available, then USB is enumerated and it is using Linux network stack.
+## e.Insert “8021q” (VLAN) kernel module on Ubuntu using the command “sudo modprobe 8021q”.
+# 3.Configure both of these interfaces (host and target side) with the desired IP. For our testing we had used below IP’s. Ping from either end to check the connection. 
+## a.IVC is automatically configured if USB is enabled in IVC. It should be configured with IP as mentioned in USB spec. You can verify using “ifconfig -a” command.
+## b.On Ubuntu, we need to configure VLAN Tag ID’s and then configure IP address for those ID’s. 
+Please use following commands to configure VLAN Tag ID’s 
+sudo ip link add link ens37u1i5 name ens37u1i5.2 type vlan id 2
+sudo ip link add link ens37u1i5 name ens37u1i5.3 type vlan id 3
+sudo ip link add link ens37u1i5 name ens37u1i5.4 type vlan id 4
+
+Assign IP’s as per specification for these Tag IDs and enable them
+sudo ip addr add 10.19.229.246/255.255.255.252 dev ens37u1i5.2 
+sudo ip addr add 10.19.229.250/255.255.255.252 dev ens37u1i5.3 
+sudo ip addr add 10.19.229.254/255.255.255.0 dev ens37u1i5.4 
+sudo ifconfig ens37u1i5 up sudo ifconfig ens37u1i5.2 up 
+sudo ifconfig ens37u1i5.3 up sudo ifconfig ens37u1i5.4 up
+## c.Ping from both ends (Host and Target) to check if both are connected. Host and target should be pingable from either end.
+
+This section describes procedure to setup cdc-eem as pipe. Follow below setup for configurations
+Step 1: Please execute this command on IVC to enable DNS forwarding. Please note this is workaround which will be removed later once solution is identified and available in baseline.
+“dnsmasq -q --all-server -I cdceem0.4”
+Step 2: Remove LAN or Wifi connection in Ubuntu PC and check the ports available for internet connection by using following commands.
+“ifconfig -a” on Ubuntu PC
+sudo ifconfig ens33 down sudo ifconfig ens34 down
+Step 3: Connect the AIVC USB to Ubuntu PC and check kernel logs to check registration of CDC-EEM communication by using following commands “dmesg” in Ubuntu.
+
+Step 4: Check whether IP is configured properly using.
+ ifconfig on Ubuntu
+Step 5: Add default gateway to routing table using the command “sudo route add default gw 10.19.229.246 ens37u1i5.2”
+Step 6: Edit /etc/resolv.conf file to set DNS IP. This modification makes sure that IVC acts as DNS server to IVI which is listening on IP 10.19.229.245
+ sudo vim /etc/resolv.conf
+Then enter “nameserver 10.19.229.245” at the end of file
+
+Please NOTE:
+Sometimes we observe that, CDC-EEM link between Ubuntu PC and TCU gets disconnected and we will not be able to ping to the www.google.com server. This is a known issue and currently no changes are required from TCU side. 
+If you observe this scenario, please bring-up the interface and set the routing table using the below commands in Ubuntu PC side.
+sudo ip link add link ens37u1i5 name ens37u1i5.2 type vlan id 2
+sudo ip link add link ens37u1i5 name ens37u1i5.3 type vlan id 3
+sudo ip link add link ens37u1i5 name ens37u1i5.4 type vlan id 4
+
+Assign IP’s as per specification for these Tag IDs and enable them
+sudo ip addr add 10.19.229.246/255.255.255.252 dev ens37u1i5.2 sudo ip addr add 10.19.229.250/255.255.255.252 dev ens37u1i5.3 sudo ip addr add 10.19.229.254/255.255.255.0 dev ens37u1i5.4 
+sudo ifconfig ens37u1i5 up sudo ifconfig ens37u1i5.2 up sudo ifconfig ens37u1i5.3 up sudo ifconfig ens37u1i5.4 up
+
