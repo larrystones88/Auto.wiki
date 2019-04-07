@@ -1,0 +1,40 @@
+
+gboolean service_clbk4(guint8 opcode, const guint16 opcode_did_vc, guint8 resultVC)
+{
+    guint16 did = 0; 
+
+   tpLOG_info("opcode: 0x%x, did: 0x%02x, result: 0x%x",opcode, opcode_did_vc, resultVC);
+    if(opcode == 0x41)
+    {
+        guint8 inbuf[9] = {0x42,0x33,0x00,0x00,0x50,0x31,0x34,0x35,0x36};//payload [0x42][data]
+        diagVC_start(0x42,0,inbuf,9);
+        tpLOG_info("diagVC start successfully 0x42");
+    }
+    else
+    if(opcode == 0x42) 
+    { 
+         did = 0x2F04;
+         guint8 inbuf[9] = {0x43,0x2F,0x04,0x03,0x00,0xb4,0x01,0x05,0x00};//payload [0x43][xx,xx][0300B4010500]
+         diagVC_start(0x43,did,inbuf,9);
+         tpLOG_info("diagVC start successfully 0x43 0x2F04"); 
+    }	
+    else
+    if(opcode == 0x43)
+    {
+        guint8 inbuf[21]= {0x44,0x00,0x00,0x50,0x01,0x30,0x35,0x37,0x39,0x35,0x37,0x39,0x35,0x37,0x39,0x35,0x37,0x39,0x35,0x37,0x39};
+        diagVC_start(0x44,0,inbuf,21);
+        tpLOG_info("diagVC start successfully 0x44");
+    }	
+    else if(opcode== 0x44)
+    {
+        diagVC_start(0x45,0,NULL,0); 
+        tpLOG_info("diagVC start successfully 0x45");
+    }
+    else if(opcode== 0x45)
+    {
+        diagVC_start(0x46,0,NULL,0); 
+        tpLOG_info("diagVC start successfully 0x46");	
+    } 
+
+    return TRUE;
+}
